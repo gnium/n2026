@@ -35,6 +35,7 @@ import AdminInvitations from "./components/admin/AdminInvitations.jsx";
 import AdminAccounts from "./components/admin/AdminAccounts.jsx";
 import AdminTickets from "./components/admin/AdminTickets.jsx";
 import Consultas from "./components/Consultas.jsx";
+import Beta from "./components/Beta.jsx";
 import Ayuda from "./components/Ayuda.jsx";
 import Landing from "./components/Landing.jsx";
 import TemaToggle from "./components/TemaToggle.jsx";
@@ -78,6 +79,7 @@ const NAV = [
       { clave: "consumo", texto: "Consumo de IA", icono: "grafico", ruta: "/usage" },
       { clave: "suscripcion", texto: "Suscripción", icono: "tarjeta", ruta: "/subscription" },
       { clave: "consultas", texto: "Soporte", icono: "chat", ruta: "/support" },
+      { clave: "beta", texto: "BETA", icono: "probeta", ruta: "/beta" },
     ],
   },
   {
@@ -574,6 +576,7 @@ function AppInner() {
                 <Route path="/usage" element={<SimpleWrap title="Consumo de IA"><Consumo esAdmin={usuario.esAdmin} /></SimpleWrap>} />
                 <Route path="/subscription" element={<SimpleWrap title="Suscripción"><Suscripcion /></SimpleWrap>} />
                 <Route path="/support" element={<SimpleWrap title="Soporte"><Consultas /></SimpleWrap>} />
+                <Route path="/beta" element={<SimpleWrap title="BETA"><Beta /></SimpleWrap>} />
 
                 {/* --- Help --- */}
                 <Route path="/help" element={<SimpleWrap title="Ayuda"><Ayuda /></SimpleWrap>} />

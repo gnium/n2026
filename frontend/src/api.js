@@ -275,6 +275,10 @@ export const api = {
   consultaObtener: (id) => fetch(`${BASE}/tickets/${id}`).then(manejar),
   consultaCrear: (datos) => json("POST", "/tickets", datos),
   consultaResponder: (id, contenido) => json("POST", `/tickets/${id}/messages`, { contenido }),
+
+  // --- panel BETA (errores y pedidos de funcionalidades) ---
+  betaListar: () => fetch(`${BASE}/beta`).then(manejar),
+  betaCrear: (datos) => json("POST", "/beta", datos),
   // operador
   soporteConsultas: (f = {}) => fetch(`${BASE}/admin/tickets?${new URLSearchParams(Object.fromEntries(Object.entries(f).filter(([, v]) => v)))}`).then(manejar),
   soporteConsultasAbiertas: () => fetch(`${BASE}/admin/tickets/open`).then(manejar),

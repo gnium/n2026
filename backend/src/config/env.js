@@ -26,6 +26,10 @@ export const env = {
     resendApiKey: process.env.RESEND_API_KEY || (process.env.SMTP_HOST === "smtp.resend.com" ? process.env.SMTP_PASS || "" : ""),
     from: process.env.MAIL_FROM || process.env.SMTP_FROM || "Doy Fe <no-responder@doyfegestion.com>",
   },
+  // Panel BETA: a donde llegan los avisos de errores y pedidos nuevos.
+  beta: {
+    correoAviso: process.env.BETA_CORREO_AVISO || "sebastian@cumbre.tech",
+  },
   // Credenciales del proyecto de Google Cloud (Calendar y Drive). Son de la
   // instalacion, no de cada cuenta. Si estan aca, la app arranca ya configurada;
   // lo que se cargue desde Integraciones tiene prioridad sobre esto.
