@@ -46,6 +46,7 @@ import { rutasFeriados } from "./routes/feriados.js";
 import { verificarOrigen } from "./middleware/origen.js";
 import { rutasConsultas } from "./routes/consultasSoporte.js";
 import { rutasBeta } from "./routes/beta.js";
+import { rutasDispositivos } from "./routes/dispositivos.js";
 import { cantidadSesiones } from "./services/sessionStore.js";
 import { descripcionProveedor } from "./services/claudeClient.js";
 import { randomBytes, createHash } from "node:crypto";
@@ -152,6 +153,7 @@ app.use("/api/deadlines", requerirAuth, rutasVencimientos);
 app.use("/api/holidays", requerirAuth, rutasFeriados);
 app.use("/api/custody", requerirAuth, requerirModulo("clientes"), rutasCustodia);
 app.use("/api/notifications", requerirAuth, rutasNotificaciones);
+app.use("/api/devices", requerirAuth, rutasDispositivos);
 app.use("/api/verify", rutaVerificacion);
 app.use("/api", requerirAuth, requerirAdmin, rutasConfiguracion);
 

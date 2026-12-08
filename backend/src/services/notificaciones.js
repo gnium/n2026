@@ -1,5 +1,6 @@
 import { pool } from "../config/db.js";
 import { AppError } from "../utils/errores.js";
+import { enviar as enviarPush } from "./push.js";
 
 export async function listar(usuarioId) {
   const [rows] = await pool.query(
@@ -60,6 +61,8 @@ export async function crear(adminId, { titulo, mensaje, tipo = "info", destinata
     `INSERT INTO notificaciones (titulo, mensaje, tipo, destinatario_id, creado_por) VALUES (?, ?, ?, ?, ?)`,
     [titulo.trim(), mensaje.trim(), tipo, destinatarioId || null, adminId],
   );
+  // Aviso push a la app movil (no bloquea la respuesta).
+  enviarPush(destinatarioId ? [Number(destinatarioId)] : null, { titulo: titulo.trim(), cuerpo: mensaje.trim().slice(0, 180), datos: { ruta: "/notificaciones" } });
   return { id: result.insertId };
 }
 

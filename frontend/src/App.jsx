@@ -11,6 +11,7 @@ import Configuracion from "./components/Configuracion.jsx";
 import ConfigNer from "./components/ConfigNer.jsx";
 import Consumo from "./components/Consumo.jsx";
 import Suscripcion from "./components/Suscripcion.jsx";
+import BajaCuenta from "./components/BajaCuenta.jsx";
 import PlanesFacturacion from "./components/PlanesFacturacion.jsx";
 import Protocolo from "./components/Protocolo.jsx";
 import SesionesGuardadasPicker from "./components/SesionesGuardadasPicker.jsx";
@@ -574,7 +575,7 @@ function AppInner() {
                 <Route path="/team" element={<SimpleWrap title="Mi Escribanía"><Equipo usuario={usuario} /></SimpleWrap>} />
                 <Route path="/integrations" element={<SimpleWrap title="Integraciones"><Integraciones usuario={usuario} aviso={avisoGoogle} /></SimpleWrap>} />
                 <Route path="/usage" element={<SimpleWrap title="Consumo de IA"><Consumo esAdmin={usuario.esAdmin} /></SimpleWrap>} />
-                <Route path="/subscription" element={<SimpleWrap title="Suscripción"><Suscripcion /></SimpleWrap>} />
+                <Route path="/subscription" element={<SimpleWrap title="Suscripción"><Suscripcion /><BajaCuenta usuario={usuario} /></SimpleWrap>} />
                 <Route path="/support" element={<SimpleWrap title="Soporte"><Consultas /></SimpleWrap>} />
                 <Route path="/beta" element={<SimpleWrap title="BETA"><Beta /></SimpleWrap>} />
 

@@ -14,6 +14,7 @@ import { modulosDelPlan } from "../services/facturacion.js";
 import * as altaPlataforma from "../services/invitacionesPlataforma.js";
 import { limitar } from "../middleware/limitador.js";
 import { timingSafeEqual } from "node:crypto";
+import { solicitar as solicitarBaja } from "../services/bajaVoluntaria.js";
 
 export const rutasAuth = Router();
 
@@ -63,6 +64,17 @@ function igualSeguro(a, b) {
 function fijarSesion(res, usuario, version) {
   const token = emitirToken({ sub: usuario.id, email: usuario.email, v: Number(version ?? usuario.sesion_version ?? 0) });
   res.cookie(NOMBRE_COOKIE, token, opcionesCookie(env.auth.sesionSegundos));
+  res.locals.tokenSesion = token;
+}
+
+/**
+ * La app movil no usa cookies: se identifica con `X-Cliente: movil` y recibe
+ * el token en el cuerpo para mandarlo despues como `Authorization: Bearer`.
+ * El navegador nunca lo recibe en el cuerpo (queda solo en la cookie httpOnly).
+ */
+function conToken(req, res, cuerpo) {
+  if (req.get("x-cliente") === "movil" && res.locals.tokenSesion) return { ...cuerpo, token: res.locals.tokenSesion };
+  return cuerpo;
 }
 
 /** Datos de la cuenta para el frontend, con su rol y equipo (fase 4). */
@@ -100,7 +112,7 @@ rutasAuth.post("/register", limiteRegistro, async (req, res, next) => {
     const usuario = await repo.buscarPorId(id);
     fijarSesion(res, usuario);
     await auditoria.evento("auth.registro", null, { cantidad: id });
-    res.status(201).json({ usuario: await publico(usuario) });
+    res.status(201).json(conToken(req, res, { usuario: await publico(usuario) }));
   } catch (e) {
     next(e);
   }
@@ -119,7 +131,7 @@ rutasAuth.post("/login", limiteLogin, async (req, res, next) => {
     await repo.registrarAcceso(usuario.id);
     fijarSesion(res, usuario);
     await auditoria.evento("auth.login", null, { cantidad: usuario.id });
-    res.json({ usuario: await publico(usuario) });
+    res.json(conToken(req, res, { usuario: await publico(usuario) }));
   } catch (e) {
     next(e);
   }
@@ -206,7 +218,7 @@ rutasAuth.post("/reset", limiteToken, async (req, res, next) => {
     const usuario = await repo.buscarPorId(usuarioId);
     fijarSesion(res, usuario, version);
     await auditoria.evento("auth.password_restablecida", null, { cantidad: usuarioId });
-    res.json({ usuario: await publico(usuario) });
+    res.json(conToken(req, res, { usuario: await publico(usuario) }));
   } catch (e) {
     next(e);
   }
@@ -266,7 +278,26 @@ rutasAuth.post("/otp/verify", limiteOtpVerificar, async (req, res, next) => {
     await repo.registrarAcceso(usuario.id);
     fijarSesion(res, usuario);
     await auditoria.evento("auth.login_otp", null, { cantidad: usuario.id });
-    res.json({ usuario: await publico(usuario) });
+    res.json(conToken(req, res, { usuario: await publico(usuario) }));
+  } catch (e) {
+    next(e);
+  }
+});
+
+/**
+ * POST /api/auth/delete-account {password, confirmacionEmail}
+ * Baja logica por 30 dias y luego borrado definitivo (services/bajaVoluntaria.js).
+ */
+rutasAuth.post("/delete-account", requerirAuth, limiteToken, async (req, res, next) => {
+  try {
+    const r = await solicitarBaja(req.usuario.id, {
+      password: req.body?.password,
+      confirmacionEmail: req.body?.confirmacionEmail,
+      verificarPassword,
+      origen: req.get("x-cliente") === "movil" ? "movil" : "web",
+    });
+    res.clearCookie(NOMBRE_COOKIE, { path: "/" });
+    res.json({ ok: true, ...r });
   } catch (e) {
     next(e);
   }
@@ -284,7 +315,7 @@ rutasAuth.post("/change-password", requerirAuth, async (req, res, next) => {
     // Cambiar la contrasena invalida todas las cookies emitidas, tambien la de
     // este navegador: se emite una nueva para no echar a quien acaba de cambiarla.
     fijarSesion(res, usuario, version);
-    res.json({ ok: true });
+    res.json(conToken(req, res, { ok: true }));
   } catch (e) {
     next(e);
   }

@@ -15,6 +15,7 @@
 import { pool } from "../config/db.js";
 import { AppError } from "../utils/errores.js";
 import { eliminarCuenta } from "./bajaCuenta.js";
+import { revertirSiCorresponde } from "./bajaVoluntaria.js";
 import { cerrarSesionesDe } from "../auth/repositorio.js";
 import { enPrueba, pruebaVencida } from "./prueba.js";
 
@@ -308,6 +309,8 @@ export async function cambiarActivo(rootId, id, activo) {
   // Desactivar tiene que echar en el acto: sin esto la cookie ya emitida
   // seguia sirviendo hasta que venciera.
   if (!activo) await cerrarSesionesDe(id);
+  // Reactivar una cuenta con baja voluntaria en curso cancela esa baja (y lo avisa por correo).
+  else await revertirSiCorresponde(id, rootId);
   return cuenta(id);
 }
 

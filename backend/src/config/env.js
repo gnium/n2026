@@ -30,6 +30,10 @@ export const env = {
   beta: {
     correoAviso: process.env.BETA_CORREO_AVISO || "sebastian@cumbre.tech",
   },
+  // Bajas de cuenta: a donde llega la constancia de cada pedido, reversion y borrado.
+  bajas: {
+    correoAviso: process.env.BAJAS_CORREO_AVISO || process.env.BETA_CORREO_AVISO || "sebastian@cumbre.tech",
+  },
   // Credenciales del proyecto de Google Cloud (Calendar y Drive). Son de la
   // instalacion, no de cada cuenta. Si estan aca, la app arranca ya configurada;
   // lo que se cargue desde Integraciones tiene prioridad sobre esto.

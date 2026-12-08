@@ -31,6 +31,7 @@ import { calcularCosto, proveedorDeModo } from "./precios.js";
 import { registrarCargoUso } from "./facturacion.js";
 import { logger } from "../utils/logger.js";
 import { AppError } from "../utils/errores.js";
+import { enviar as enviarPush } from "./push.js";
 
 /** Skills que corren en cada modo (el extractor es obligatorio: sin el no hay anonimizacion). */
 const SKILLS_POR_MODO = {
@@ -343,6 +344,14 @@ export async function ejecutarPipeline(sesion, { reintento = false, iteracionFee
     ? `Nueva version generada (version ${sesion.numeroIteracion || 2}). Puede revisarla, pedir otro ajuste o descargar el documento. ${costoTexto}`
     : `${sesion.modo === "estudio_titulos" ? "Estudio de titulos terminado" : "Proceso terminado"}. Puede revisar los resultados, pedir mejoras o descargar el documento .docx. Al descargarlo, los datos reales se insertan en el archivo y la sesion se borra de la memoria del servidor. ${costoTexto}`;
   mensaje(sesion, finalTexto, "ok");
+  if (sesion.avisarPorPush) {
+    // Texto generico: ni el tipo de acto ni nombres de las partes.
+    enviarPush([sesion.usuarioId], {
+      titulo: iterando ? "Nueva versión lista para revisar" : "Minuta lista para revisar",
+      cuerpo: "Abra Doy Fe para revisar el borrador y descargar el documento.",
+      datos: { ruta: `/redactar?sesion=${sesion.id}` },
+    });
+  }
   await registrarCargoUso({ usuarioId: sesion.usuarioId, ejecucionId: sesion.ejecucionId, costoIaUsd: totales.costoUsd });
   await auditoria.finalizarEjecucion(sesion.ejecucionId, {
     estado: "completada",

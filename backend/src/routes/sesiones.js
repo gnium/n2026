@@ -139,6 +139,8 @@ rutasSesiones.post("/", requerirSuscripcionActiva, subida.fields([{ name: "archi
 
     const bytes = (archivo?.size || 0) + (modeloArchivo?.size || 0) + Buffer.byteLength(antecedentesCrudos, "utf8");
     const sesion = crearSesion({ textoOriginal: saneado, textoModelo: modeloSaneado, instrucciones, modo, certificacion, bytesEntrada: bytes, mapa, usuarioId: req.usuario.id, clienteIds });
+    // Desde la app movil se avisa por push al terminar (el proceso tarda minutos).
+    sesion.avisarPorPush = req.get("x-cliente") === "movil";
     await auditoria.evento("sesion.creada", sesion.id, { bytes, cantidad: mapa.size, motivo: modo });
     // El pipeline corre en segundo plano; el cliente sigue por SSE o polling.
     ejecutarPipeline(sesion).catch((e) => {

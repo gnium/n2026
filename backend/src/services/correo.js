@@ -15,7 +15,7 @@ export function escaparHtml(v) {
     .replace(/'/g, "&#39;");
 }
 
-async function enviarPorResend({ para, asunto, texto, html }) {
+async function enviarPorResend({ para, asunto, texto, html, responderA }) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -28,6 +28,7 @@ async function enviarPorResend({ para, asunto, texto, html }) {
       subject: asunto,
       text: texto,
       html,
+      ...(responderA ? { reply_to: responderA } : {}),
     }),
     signal: AbortSignal.timeout(15000),
   });
@@ -38,10 +39,10 @@ async function enviarPorResend({ para, asunto, texto, html }) {
   return await res.json();
 }
 
-export async function enviarCorreo({ para, asunto, texto, html }) {
+export async function enviarCorreo({ para, asunto, texto, html, responderA }) {
   if (env.correo.resendApiKey) {
     try {
-      await enviarPorResend({ para, asunto, texto, html });
+      await enviarPorResend({ para, asunto, texto, html, responderA });
       return { enviado: true, via: "resend" };
     } catch (e) {
       logger.warn("Resend falló", { error: e.message, asunto: String(asunto).slice(0, 60) });

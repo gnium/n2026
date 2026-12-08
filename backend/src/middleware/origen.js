@@ -42,6 +42,11 @@ export function verificarOrigen(req, _res, next) {
     // que no son un navegador pueden usar el encabezado Authorization, que no
     // se envia solo y por lo tanto no es vulnerable a CSRF.
     if ((req.headers.authorization || "").startsWith("Bearer ")) return next();
+    // La app movil (sin cookie, sin Origin) se identifica con X-Cliente. Un sitio
+    // ajeno no puede mandar un encabezado propio sin un preflight de CORS, y CORS
+    // solo habilita al frontend: es tan seguro como Authorization. Hace falta para
+    // el login y el OTP, que se piden antes de tener token.
+    if (req.headers["x-cliente"] === "movil") return next();
     return next(new AppError("ORIGEN_INVALIDO", "Pedido rechazado: falta el origen.", 403));
   }
 

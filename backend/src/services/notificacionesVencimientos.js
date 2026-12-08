@@ -2,15 +2,15 @@ import { pool } from "../config/db.js";
 import { enviarCorreo, escaparHtml } from "./correo.js";
 import { logger } from "../utils/logger.js";
 import { ZONA } from "../utils/fechas.js";
+import { enviar as enviarPush } from "./push.js";
 
 async function enviarNotificacionesDiarias() {
   const [rows] = await pool.query(
     `SELECT v.id, v.descripcion, v.fecha_vencimiento, v.estado, v.usuario_id,
-            u.nombre AS usuario_nombre, u.email AS usuario_email
+            u.nombre AS usuario_nombre, u.email AS usuario_email, u.notificaciones_email
        FROM vencimientos v
        JOIN usuarios u ON u.id = v.usuario_id
       WHERE v.estado = 'por_vencer' AND v.notificado = 0
-        AND u.notificaciones_email = 1
       ORDER BY v.usuario_id, v.fecha_vencimiento
       LIMIT 200`,
   );
@@ -18,13 +18,20 @@ async function enviarNotificacionesDiarias() {
 
   const porUsuario = new Map();
   for (const r of rows) {
-    if (!porUsuario.has(r.usuario_id)) porUsuario.set(r.usuario_id, { email: r.usuario_email, nombre: r.usuario_nombre, vencs: [] });
+    if (!porUsuario.has(r.usuario_id)) porUsuario.set(r.usuario_id, { id: r.usuario_id, email: r.usuario_email, nombre: r.usuario_nombre, conEmail: Boolean(r.notificaciones_email), vencs: [] });
     porUsuario.get(r.usuario_id).vencs.push(r);
   }
 
   const ids = rows.map((r) => r.id);
 
   for (const [, u] of porUsuario) {
+    // Push a la app movil: texto generico, la descripcion queda dentro de la app.
+    await enviarPush([u.id], {
+      titulo: "Vencimientos próximos",
+      cuerpo: `Tiene ${u.vencs.length} vencimiento${u.vencs.length > 1 ? "s" : ""} próximo${u.vencs.length > 1 ? "s" : ""}.`,
+      datos: { ruta: "/vencimientos" },
+    });
+    if (!u.conEmail) continue;
     const filas = u.vencs
       .map((v) => `<tr><td style="padding:6px 12px;border-bottom:1px solid #eee">${escaparHtml(v.descripcion)}</td><td style="padding:6px 12px;border-bottom:1px solid #eee">${new Date(v.fecha_vencimiento).toLocaleDateString("es-AR", { timeZone: ZONA })}</td></tr>`)
       .join("");
